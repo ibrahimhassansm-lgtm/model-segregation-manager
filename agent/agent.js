@@ -155,7 +155,8 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, h); res.end(JSON.stringify({ files }));
       } catch (e) {
         status = 'Failed';
-        res.writeHead(500, h); res.end(JSON.stringify({ error: String(e.message || e) }));
+        console.error('Scan failed:', e && e.message || e);
+        res.writeHead(500, h); res.end(JSON.stringify({ error: 'Scan failed. The agent window shows the reason.' }));
       } finally { busy = false; }
     });
     return;
