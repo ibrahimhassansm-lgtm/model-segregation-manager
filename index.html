@@ -1106,7 +1106,7 @@ function rCodes(main){
   main.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{selSet=b.dataset.set;upd()});
   $('#setAdd').onclick=()=>{const v=$('#newSet').value.trim().toUpperCase();if(!v)return;if(C.sets[v]){toast('That set already exists');return}C.sets[v]={usedFor:'',items:[]};(C.setOrder??=Object.keys(C.sets)).includes(v)||C.setOrder.push(v);selSet=v;upd()};
   if(selSet){
-    $('#sUse').onchange=e=>{if(selSet!=='__proto__'&&selSet!=='constructor'&&selSet!=='prototype')C.sets[selSet].usedFor=e.target.value;upd()};
+    $('#sUse').onchange=e=>{const k=String(selSet);if(k==='__proto__'||k==='constructor'||k==='prototype')return;C.sets[k].usedFor=e.target.value;upd()};
     main.querySelectorAll('[data-w]').forEach(inp=>inp.onchange=()=>{C.sets[selSet].items[+inp.dataset.w][+inp.dataset.f]=inp.value.trim();upd()});
     main.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{C.sets[selSet].items.splice(+b.dataset.wdel,1);upd()});
     main.querySelectorAll('[data-wup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wup,a=C.sets[selSet].items;[a[i-1],a[i]]=[a[i],a[i-1]];upd()});
