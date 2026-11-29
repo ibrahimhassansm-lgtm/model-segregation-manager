@@ -246,7 +246,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   var t=document.getElementById('tag');
   var words=t.textContent.trim().split(/\s+/);
   t.setAttribute('aria-label',t.textContent.trim());
-  t.innerHTML=words.map(function(w){return '<span class="w" aria-hidden="true">'+w+'</span>'}).join(' ');
+  t.textContent='';
+  words.forEach(function(w,i){var s=document.createElement('span');s.className='w';s.setAttribute('aria-hidden','true');s.textContent=w;if(i)t.appendChild(document.createTextNode(' '));t.appendChild(s)});
   var ws=t.querySelectorAll('.w');
   if(reduce||!('IntersectionObserver' in window)){ws.forEach(function(w){w.classList.add('on')})}
   else{
