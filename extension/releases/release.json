@@ -1,12 +1,12 @@
 {
  "product": "msm-forma-scanner",
- "version": "1.4.3",
- "sequence": 20261207131655,
+ "version": "1.4.4",
+ "sequence": 20261207134125,
  "date": "2026-12-07",
- "notes": "Scan Models also reads NWC, NWD and NWF files.",
+ "notes": "Scan Models can scan two Forma folders in one go (Revit folder, then Navisworks folder), in the same tab, and sends one merged list.",
  "files": {
   "net.js": "a06ae70c20909c4067dd6cc4e338c57fffdfe0a77ad072c673c63649f479a37c",
-  "forma.js": "d17451ca36442de3012595006c83cd2ee883a0ba8002655d8270376ce122cdb7",
-  "msm.js": "a597ebe0ae6c25b779cff7708fe8fd8d0aecc9c20c9f9c11168c9f2651ce37a0"
+  "forma.js": "10287d31b6c603bbda6d699adb921a5c351cc67ffd27abc47b728796d2eaef4f",
+  "msm.js": "2de4b502b62bfe87f3b931b75f705c28857d829db84ce1c742e2b3373208879a"
  }
 }
