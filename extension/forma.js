@@ -18,7 +18,7 @@
     if(open&&!byText('h2,h3,div,span',/^Search and filter settings$/i))fire(open);
     if(!await waitFor(()=>byText('*',/^Search and filter settings$/i)))return false;
     say('Step 2: setting filters');const all=byText('label,span',/^All folders$/i);if(all)fire(all);
-    for(const [label,opt] of [['Types','Files'],['File types','RVT']]){
+    for(const [label,opt] of [['Types','Files'],['File types','RVT']]){/* fallback path; the main filter path in net.js also selects NWC, NWD and NWF */
       const lab=byText('label,div,span',new RegExp('^'+label+'$','i'));if(!lab)return false;
       const hdr=lab.closest('[class*=Header]')||lab.parentElement.parentElement;const box=(hdr&&hdr.parentElement&&hdr.parentElement.querySelector('[role=combobox]'))||lab.parentElement.querySelector('input,[role=combobox],[role=button]');if(!box)return false;
       fire(box.querySelector&&box.querySelector('.SelectBox__control')||box);await w(400);
@@ -33,7 +33,7 @@
   async function scan(){
     say('Step 4: waiting for results');const b=await waitFor(()=>document.querySelector('.MatrixTable__body')&&/search results/i.test(document.body.innerText)&&document.querySelector('.MatrixTable__body'),30000);
     if(!b){say('Results did not appear');return null}await w(2500);const m=new Map();
-    const grab=()=>document.querySelectorAll('[role=row]').forEach(r=>{const c=r.children;if(c.length>2){const n=txt(c[1]);if(/\.rvt$/i.test(n)){const p=txt(c[2]);m.set(n+'|'+p,n+'\t'+p)}}});
+    const grab=()=>document.querySelectorAll('[role=row]').forEach(r=>{const c=r.children;if(c.length>2){const n=txt(c[1]);if(/\.(rvt|nwc|nwd|nwf)$/i.test(n)){const p=txt(c[2]);m.set(n+'|'+p,n+'\t'+p)}}});
     let stale=0,last=0;
     while(stale<15){grab();say('Scanning… '+m.size);b.scrollTop+=450;await w(450);
       if(b.scrollTop+b.clientHeight>=b.scrollHeight-5){const x=[...document.querySelectorAll('button')].find(e=>/load more|show more/i.test(txt(e)));if(x)x.click();await w(1500)}

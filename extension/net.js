@@ -7,14 +7,14 @@
     if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}
     if(typeof o!=='object')return;
     const vals=Object.values(o);
-    const name=['name','displayName','title','fileName'].map(k=>o[k]).find(v=>typeof v==='string'&&/\.rvt$/i.test(v));
+    const name=['name','displayName','title','fileName'].map(k=>o[k]).find(v=>typeof v==='string'&&/\.(rvt|nwc|nwd|nwf)$/i.test(v));
     if(name){
       const lin=vals.find(v=>isU(v,'urn:adsk.wipprod:dm.lineage:'));
       const fol=vals.find(v=>isU(v,'urn:adsk.wipprod:fs.folder:'));
       const k=name.toLowerCase(),prev=found.get(k)||{};
       if(lin||fol)found.set(k,{name,lin:lin||prev.lin||'',fol:fol||prev.fol||''})}
     for(const v of vals)if(v&&typeof v==='object')walk(v,d+1)};
-  const feed=t=>{try{if(t&&t.length<20e6&&(t.includes('.rvt')||t.includes('.RVT')))walk(JSON.parse(t),0)}catch(e){}};
+  const feed=t=>{try{if(t&&t.length<20e6&&/\.(rvt|nwc|nwd|nwf)\b/i.test(t))walk(JSON.parse(t),0)}catch(e){}};
   const f=window.fetch;
   window.fetch=async function(...a){const r=await f.apply(this,a);try{r.clone().text().then(feed).catch(()=>{})}catch(e){}return r};
   const xs=XMLHttpRequest.prototype.send;
@@ -34,13 +34,16 @@
     if(!await waitFor(()=>byText('*',/^Search and filter settings$/i)))return 'panel';
     await w(600);
     const all=byText('label,span',cur?/^Current folder$/i:/^All folders$/i);if(cur&&!all)return 'Current folder option';if(all)fire(all);
-    for(const [label,opt] of [['Types','Files'],['File types','RVT']]){
+    for(const [label,opts] of [['Types',['Files']],['File types',['RVT','NWC','NWD','NWF']]]){
       const lab=byText('label,div,span',new RegExp('^'+label+'$','i'));if(!lab)return label+' heading';
       const hdr=lab.closest('[class*=Header]')||lab.parentElement.parentElement;const box=hdr.parentElement.querySelector('[role=combobox]');if(!box)return label+' box';
+      for(const opt of opts){const must=opt==='Files'||opt==='RVT';
       fire(box.querySelector('.SelectBox__control')||box);await w(400);
-      const inp=box.querySelector('.SelectBox__input,input');if(inp&&opt==='RVT'){setVal(inp,'RVT');await w(500)}
-      const o=await waitFor(()=>[...document.querySelectorAll('[role=option],li.SelectBox__option')].find(e=>new RegExp('^'+opt+'$','i').test(txt(e))&&e.offsetParent!==null),4000);if(!o)return label+' option';
-      fire(o);await w(300);fire(lab);await w(300)}
+      const inp=box.querySelector('.SelectBox__input,input');if(inp&&opt!=='Files'){setVal(inp,opt);await w(500)}
+      const o=await waitFor(()=>[...document.querySelectorAll('[role=option],li.SelectBox__option')].find(e=>new RegExp('^'+opt+'$','i').test(txt(e))&&e.offsetParent!==null),must?4000:1500);
+      if(!o){if(must)return label+' option';if(inp){setVal(inp,'');await w(200)}continue}
+      fire(o);await w(300)}
+      fire(lab);await w(300)}
     const go=[...document.querySelectorAll('button')].reverse().find(e=>/^search$/i.test(txt(e))&&e.offsetParent!==null&&!/TabTitle/.test(e.className));if(!go)return 'search button';
     fire(go);
     for(let t=0;t<2;t++){if(await waitFor(()=>document.querySelector('.MatrixTable__body')&&/search results/i.test(document.body.innerText),12000))return true;fire(go)}

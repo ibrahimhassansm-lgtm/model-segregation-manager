@@ -1,0 +1,1 @@
+Scan Models also reads NWC, NWD and NWF files.

@@ -1,0 +1,56 @@
+name: Sign Forma Scanner release
+# Signs extension/releases/<version>/ with the SCANNER_SIGNING_KEY secret and publishes
+# extension/releases/release.json + release.sig. Runs when a release's notes.txt is pushed,
+# or by hand from the Actions tab with a version number.
+on:
+  push:
+    branches: [main]
+    paths: ['extension/releases/*/notes.txt']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version folder to sign, like 1.4.3'
+        required: true
+permissions:
+  contents: write
+concurrency: sign-scanner
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Build and sign release.json
+        env:
+          KEY: ${{ secrets.SCANNER_SIGNING_KEY }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          V="${INPUT_VERSION:-}"
+          if [ -z "$V" ]; then V=$(git diff --name-only HEAD~1 HEAD | sed -n 's#^extension/releases/\([0-9]*\.[0-9]*\.[0-9]*\)/notes.txt$#\1#p' | sort -V | tail -1); fi
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "No version found"; exit 1; }
+          D="extension/releases/$V"
+          for f in net.js forma.js msm.js; do test -f "$D/$f" || { echo "Missing $D/$f"; exit 1; }; done
+          python3 - "$V" "$D" <<'PY'
+          import sys, json, hashlib, datetime, os
+          v, d = sys.argv[1], sys.argv[2]
+          now = datetime.datetime.now(datetime.timezone.utc)
+          notes = open(os.path.join(d, 'notes.txt'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(d, 'notes.txt')) else ''
+          files = {n: hashlib.sha256(open(os.path.join(d, n), 'rb').read()).hexdigest() for n in ['net.js', 'forma.js', 'msm.js']}
+          body = json.dumps({'product': 'msm-forma-scanner', 'version': v, 'sequence': int(now.strftime('%Y%m%d%H%M%S')), 'date': now.strftime('%Y-%m-%d'), 'notes': notes, 'files': files}, indent=1, ensure_ascii=False) + '\n'
+          open('extension/releases/release.json', 'w', encoding='utf-8', newline='').write(body)
+          PY
+          umask 077; printf '%s\n' "$KEY" > "$RUNNER_TEMP/k.pem"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/k.pem" -out "$RUNNER_TEMP/s.bin" extension/releases/release.json
+          openssl rsa -in "$RUNNER_TEMP/k.pem" -pubout -out "$RUNNER_TEMP/p.pem" 2>/dev/null
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/p.pem" -signature "$RUNNER_TEMP/s.bin" extension/releases/release.json
+          base64 -w0 "$RUNNER_TEMP/s.bin" > extension/releases/release.sig
+          shred -u "$RUNNER_TEMP/k.pem" "$RUNNER_TEMP/s.bin"
+          cat extension/releases/release.json
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extension/releases/release.json extension/releases/release.sig
+          git commit -m "Sign Forma Scanner release" && git push || echo "Nothing to commit"
