@@ -1,12 +1,12 @@
 {
  "product": "msm-forma-scanner",
- "version": "1.4.2",
- "sequence": 20261130073627,
- "date": "2026-11-30",
- "notes": "Secure signed updates and publisher verification.",
+ "version": "1.4.3",
+ "sequence": 20261207131655,
+ "date": "2026-12-07",
+ "notes": "Scan Models also reads NWC, NWD and NWF files.",
  "files": {
-  "net.js": "b91b749fdd6beb14133b86fa0b7c1c82cb17dc1507f14f68125c52d49406e5ea",
-  "forma.js": "b07a1e832c89b5d0fc19662a5121ce8531a702234c32d826da0b852f66b9a889",
+  "net.js": "a06ae70c20909c4067dd6cc4e338c57fffdfe0a77ad072c673c63649f479a37c",
+  "forma.js": "d17451ca36442de3012595006c83cd2ee883a0ba8002655d8270376ce122cdb7",
   "msm.js": "a597ebe0ae6c25b779cff7708fe8fd8d0aecc9c20c9f9c11168c9f2651ce37a0"
  }
 }
