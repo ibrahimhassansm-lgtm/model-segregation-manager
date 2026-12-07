@@ -1,0 +1,1 @@
+Scan Models can scan two Forma folders in one go (Revit folder, then Navisworks folder), in the same tab, and sends one merged list.

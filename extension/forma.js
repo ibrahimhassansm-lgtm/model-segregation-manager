@@ -53,6 +53,13 @@
         if(x&&x.lin){linked++;const u=location.origin+location.pathname+'?'+(x.fol?'folderUrn='+encodeURIComponent(x.fol)+'&':'')+'entityId='+encodeURIComponent(x.lin)+'&viewModel=detail&moduleId=folders';return l+'\t'+u}return l}).join('\n');
       window.__msmLinked=linked}
     if(text===null){btn.disabled=false;return}
+    if(auto){/* several folders: keep this folder's list, open the next folder in this same tab, merge at the end */
+      let q=null;try{q=(await chrome.storage.local.get('msmReq')).msmReq}catch(e){}
+      if(q){const all=[q.acc||'',text||''].filter(Boolean).join('\n');
+        if(Array.isArray(q.next)&&q.next.length){const nx=q.next[0];
+          await chrome.storage.local.set({msmReq:{...q,ts:Date.now(),next:q.next.slice(1),acc:all,step:(q.step||1)+1}});
+          say('✓ Folder '+(q.step||1)+' done. Opening the next folder…');setTimeout(()=>{location.href=nx},1200);return}
+        const seen=new Set();text=all.split('\n').filter(l=>{const k=l.split('\t')[0].toLowerCase()+'|'+(l.split('\t')[1]||'');if(!l||seen.has(k))return false;seen.add(k);return true}).join('\n')}}
     const count=text?text.split('\n').length:0;
     try{await chrome.storage.local.set({msmForma:{text,ts:Date.now(),count,url:location.origin+location.pathname}});await chrome.storage.local.remove('msmReq')}catch(e){}
     try{await navigator.clipboard.writeText(text)}catch(e){}
@@ -67,7 +74,7 @@
       try{const {msmReq}=await chrome.storage.local.get('msmReq');
         if(!msmReq||Date.now()-msmReq.ts>600000)return;
         if(location.href.includes(msmReq.project)&&document.querySelector('.MatrixTable__body, [role=tree], [role=row]')){started=true;await w(1500);run(true);return}
-        if(i===0)say('Waiting for you to sign in…')}catch(e){return}
+        if(i===0)say(msmReq.step>1?'Opening folder '+msmReq.step+'…':'Waiting for you to sign in…')}catch(e){return}
       await w(2000)}};
   watch();
 })();

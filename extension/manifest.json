@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MSM Forma Scanner",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Adds a Scan button inside Autodesk Forma and sends the model list to Model Segregation Manager. No API, no sign-in.",
   "permissions": [
     "storage"
@@ -28,7 +28,9 @@
     },
     {
       "matches": [
-        "https://ibrahimhassansm-lgtm.github.io/model-segregation-manager/*"
+        "https://ibrahimhassansm-lgtm.github.io/model-segregation-manager/*",
+        "https://studio360-bim.web.app/msm/*",
+        "https://studio360-bim.firebaseapp.com/msm/*"
       ],
       "js": [
         "msm.js"
